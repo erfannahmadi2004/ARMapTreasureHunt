@@ -1,3 +1,4 @@
+using ARMapHunt.Events;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
@@ -18,7 +19,6 @@ namespace ARMapHunt.QR
             barcodeReader = new BarcodeReader
             {
                 AutoRotate = false,
-                TryInverted = true
             };
         }
 
@@ -63,7 +63,7 @@ namespace ARMapHunt.QR
 
             if (result != null)
             {
-                Debug.Log($"QR Detected: {result.Text}");
+                QRCodeEvents.RaiseQRCodeDetected(result.Text);
             }
 
             buffer.Dispose();

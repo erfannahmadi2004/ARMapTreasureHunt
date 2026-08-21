@@ -23,6 +23,9 @@ namespace ARMapHunt.UI
         private UnityEngine.UI.Button scanButton;
 
         [SerializeField]
+        private UnityEngine.UI.Button closeButton;
+
+        [SerializeField]
         private TMP_Text scanStatus;
 
         [Header("References")]
@@ -35,6 +38,8 @@ namespace ARMapHunt.UI
         [Header("ScanAgainTime")]
         [SerializeField]
         private float scanAgainTime = 2;
+
+        private bool isMissionComplete = false;
 
 
         private void OnEnable()
@@ -115,6 +120,7 @@ namespace ARMapHunt.UI
                 "Please scan the Start QR code first.";
             }
 
+            isMissionComplete = false;
             scanButton.interactable = true;
             scanStatus.text = "Scan";
         }
@@ -124,8 +130,9 @@ namespace ARMapHunt.UI
             statusText.text =
                 $"{qrCode.displayName} found!";
 
-            scanButton.interactable = true;
-            scanStatus.text = "Scan";
+            scanButton.gameObject.SetActive(false);
+            statusText.gameObject.SetActive(false);
+            closeButton.gameObject.SetActive(true);
         }
 
         private void OnDuplicatePiece(QRCodeDefinition qrCode)
@@ -147,11 +154,8 @@ namespace ARMapHunt.UI
 
         private void OnMissionCompleted()
         {
-            statusText.text =
-                "Mission Completed!";
-
-            scanButton.interactable = false;
-            scanStatus.text = "Mission is completed :)";
+            isMissionComplete = true;
+            statusText.text ="Mission Completed!";
         }
 
         private void OnScanTimedOut()
@@ -164,6 +168,23 @@ namespace ARMapHunt.UI
             yield return new WaitForSeconds(scanAgainTime);
             scanButton.interactable = true;
             scanStatus.text = "Scan";
+        }
+
+        public void CloseButtonPressed()
+        {
+            scanButton.gameObject.SetActive(true);
+            statusText.gameObject.SetActive(true);
+            closeButton.gameObject.SetActive(false);
+            if (isMissionComplete)
+            {
+                scanButton.interactable = false;
+                scanStatus.text = "Mission is completed :)";
+            }
+            else
+            {
+                scanButton.interactable = true;
+                scanStatus.text = "Scan";
+            }
         }
 
     }

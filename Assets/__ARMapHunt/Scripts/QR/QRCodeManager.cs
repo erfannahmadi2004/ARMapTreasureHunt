@@ -1,6 +1,7 @@
+using ARMapHunt.Events;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
-using ARMapHunt.Events;
 
 namespace ARMapHunt.QR
 {
@@ -8,6 +9,8 @@ namespace ARMapHunt.QR
     {
         [SerializeField]
         private List<QRCodeDefinition> qrCodes = new();
+
+        public static event Action<QRCodeDefinition> OnQRCodeIdentified;
 
         public int TotalQRCodeCount => qrCodes.Count;
 
@@ -35,6 +38,8 @@ namespace ARMapHunt.QR
                 $"QR Identified: {definition.id} | " +
                 $"{definition.displayName}"
             );
+
+            OnQRCodeIdentified?.Invoke(definition);
         }
 
         private QRCodeDefinition FindQRCode(string rawValue)
@@ -54,6 +59,25 @@ namespace ARMapHunt.QR
             }
 
             return null;
+        }
+
+        public int MapPieceCount
+        {
+            get
+            {
+                int count = 0;
+
+                foreach (QRCodeDefinition qrCode in qrCodes)
+                {
+                    if (qrCode != null &&
+                        qrCode.type == QRCodeType.MapPiece)
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
         }
     }
 }

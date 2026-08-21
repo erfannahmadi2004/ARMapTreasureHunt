@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 using ARMapHunt.QR;
+using ARMapHunt.Events;
 
 namespace ARMapHunt.Core
 {
@@ -54,9 +55,16 @@ namespace ARMapHunt.Core
 
         private void HandleWaitingForStart(QRCodeDefinition qrCode)
         {
+            GameEvents.RaiseMissionStarted(qrCode);
+
             if (qrCode.type == QRCodeType.Start)
             {
-                StartMission();
+                CurrentState = GameState.InProgress;
+
+                collectedPieces.Clear();
+
+                Debug.Log("Mission Started!");
+
                 return;
             }
 
@@ -68,6 +76,7 @@ namespace ARMapHunt.Core
             if (qrCode.type == QRCodeType.Start)
             {
                 Debug.Log("Start QR has already been scanned.");
+                GameEvents.RaiseDuplicatePieceScanned(qrCode);
                 return;
             }
 
@@ -75,9 +84,9 @@ namespace ARMapHunt.Core
 
             if (!isNewPiece)
             {
-                Debug.Log(
-                    $"Duplicate QR: {qrCode.displayName}"
-                );
+                Debug.Log($"Duplicate QR: {qrCode.displayName}");
+
+                GameEvents.RaiseDuplicatePieceScanned(qrCode);
 
                 return;
             }
@@ -89,6 +98,7 @@ namespace ARMapHunt.Core
             Debug.Log(
                 $"Progress: {CollectedPieceCount}/{RequiredPieceCount}"
             );
+            GameEvents.RaisePieceCollected(qrCode);
 
             CheckMissionCompletion();
         }
@@ -96,19 +106,6 @@ namespace ARMapHunt.Core
         private void HandleCompleted(QRCodeDefinition qrCode)
         {
             Debug.Log("Mission already completed.");
-        }
-
-        private void StartMission()
-        {
-            CurrentState = GameState.InProgress;
-
-            collectedPieces.Clear();
-
-            Debug.Log("Mission Started!");
-
-            Debug.Log(
-                $"Find {RequiredPieceCount} map pieces."
-            );
         }
 
         private void CheckMissionCompletion()
@@ -123,7 +120,9 @@ namespace ARMapHunt.Core
         {
             CurrentState = GameState.Completed;
 
-            Debug.Log("🎉 Mission Completed!");
+            Debug.Log("Mission Completed!");
+
+            GameEvents.RaiseMissionCompleted();
         }
     }
 }

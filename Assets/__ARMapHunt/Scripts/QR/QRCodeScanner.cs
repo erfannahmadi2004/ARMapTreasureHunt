@@ -10,6 +10,16 @@ namespace ARMapHunt.QR
     public class QRCodeScanner : MonoBehaviour
     {
         [SerializeField]
+        private float scanDuration = 5f;
+
+        private bool isScanning;
+        private float scanTimer;
+
+        public bool IsScanning => isScanning;
+
+        public event System.Action ScanTimedOut;
+
+        [SerializeField]
         private ARCameraManager cameraManager;
 
         private BarcodeReader barcodeReader;
@@ -24,6 +34,18 @@ namespace ARMapHunt.QR
 
         private void Update()
         {
+            if (!isScanning)
+                return;
+
+            scanTimer -= Time.deltaTime;
+
+            if (scanTimer <= 0f)
+            {
+                StopScanning();
+                ScanTimedOut?.Invoke();
+                return;
+            }
+
             if (cameraManager == null)
                 return;
 
@@ -63,10 +85,30 @@ namespace ARMapHunt.QR
 
             if (result != null)
             {
+                StopScanning();
+
                 QRCodeEvents.RaiseQRCodeDetected(result.Text);
             }
 
             buffer.Dispose();
+        }
+
+        public void StartScanning()
+        {
+            if (isScanning)
+                return;
+
+            isScanning = true;
+            scanTimer = scanDuration;
+
+            Debug.Log("QR scanning started.");
+        }
+
+        public void StopScanning()
+        {
+            isScanning = false;
+
+            Debug.Log("QR scanning stopped.");
         }
     }
 }

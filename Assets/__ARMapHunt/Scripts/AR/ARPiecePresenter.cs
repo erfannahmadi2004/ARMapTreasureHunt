@@ -22,6 +22,9 @@ namespace ARMapHunt.AR
         private GameObject currentPiece;
         private Vector3 targetScale;
 
+        [SerializeField]
+        private Transform rotatingModel;
+
         private void OnEnable()
         {
             GameEvents.PieceCollected += OnPieceCollected;
@@ -45,7 +48,7 @@ namespace ARMapHunt.AR
 
             // Calculate position directly in front of the camera
             Vector3 spawnPosition = arCamera.transform.position
-                                  + Vector3.forward * spawnDistance
+                                  + arCamera.transform.forward * spawnDistance
                                   + Vector3.up * heightOffset;
 
             // Rotate to face the camera, but stay upright
@@ -57,6 +60,8 @@ namespace ARMapHunt.AR
             currentPiece = Instantiate(piecePrefab, spawnPosition, spawnRotation);
             targetScale = currentPiece.transform.localScale;
             currentPiece.transform.localScale = Vector3.zero;
+
+            rotatingModel = currentPiece.transform.Find("Model");
 
             StartCoroutine(AppearAnimation());
         }
@@ -79,7 +84,8 @@ namespace ARMapHunt.AR
         private void Update()
         {
             if (currentPiece == null) return;
-            currentPiece.transform.Rotate(Vector3.up, rotationSpeed * Time.deltaTime, Space.World);
+            if (rotatingModel == null) return;
+            rotatingModel.transform.Rotate(Vector3.up, rotationSpeed * Time.deltaTime, Space.World);
         }
 
         public void OnCloseButtonPressed()

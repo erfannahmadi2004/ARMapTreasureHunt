@@ -3,9 +3,6 @@ using ARMapHunt.Events;
 using ARMapHunt.QR;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.UIElements;
-using UnityEngine.XR.ARCore;
 using System.Collections;
 
 namespace ARMapHunt.UI
@@ -73,7 +70,7 @@ namespace ARMapHunt.UI
         {
             qrScanner.StartScanning();
 
-            scanStatus.text = "Scan a QR code...";
+            scanStatus.text = "در حال اسکن QR کد...";
             scanButton.interactable = false;
         }
 
@@ -87,24 +84,23 @@ namespace ARMapHunt.UI
             if (gameManager.CurrentState ==
                 GameState.WaitingForStart)
             {
-                progressText.text = "Progress: 0 / " +
-                                    gameManager.RequiredPieceCount;
+                progressText.text =
+                $"پیداشده   {gameManager.CollectedPieceCount} از {gameManager.RequiredPieceCount}";
 
                 return;
             }
 
             progressText.text =
-                $"Progress: {gameManager.CollectedPieceCount} / " +
-                $"{gameManager.RequiredPieceCount}";
+                $"پیداشده   {gameManager.CollectedPieceCount} از {gameManager.RequiredPieceCount}";
         }
 
         private void UpdateUI()
         {
             statusText.text =
-                "Scan the Start QR code to begin.";
+                "برای شروع، QR کد شروع را اسکن کنید.";
 
             progressText.text =
-                $"Progress: 0 / {gameManager.RequiredPieceCount}";
+                $"پیداشده   {gameManager.CollectedPieceCount} از {gameManager.RequiredPieceCount}";
         }
 
         private void OnMissionStarted(QRCodeDefinition qrCode)
@@ -112,23 +108,24 @@ namespace ARMapHunt.UI
             if (qrCode.type == QRCodeType.Start)
             {
                 statusText.text =
-                "Mission started! Find the five map pieces.";
+                    "ماموریت شروع شد! پنج تکه نقشه را پیدا کنید.";
             }
             else
             {
                 statusText.text =
-                "Please scan the Start QR code first.";
+                    "لطفاً ابتدا QR کد شروع را اسکن کنید.";
             }
 
             isMissionComplete = false;
+
             scanButton.interactable = true;
-            scanStatus.text = "Scan";
+            scanStatus.text = "اسکن کردن";
         }
 
         private void OnPieceCollected(QRCodeDefinition qrCode)
         {
             statusText.text =
-                $"{qrCode.displayName} found!";
+               $"قطعه {qrCode.displayName} پیدا شد!";
 
             scanButton.gameObject.SetActive(false);
             statusText.gameObject.SetActive(false);
@@ -140,34 +137,39 @@ namespace ARMapHunt.UI
             if (qrCode.type == QRCodeType.Start)
             {
                 statusText.text =
-                $"you have already started the game.";
+                    "شما قبلاً بازی را شروع کرده‌اید.";
             }
             else
             {
                 statusText.text =
-                    $"{qrCode.displayName} was already scanned.";
+                    $"این کد QR قبلاً اسکن شده است.";
             }
 
             scanButton.interactable = true;
-            scanStatus.text = "Scan";
+            scanStatus.text = "اسکن کردن";
         }
 
         private void OnMissionCompleted()
         {
             isMissionComplete = true;
-            statusText.text ="Mission Completed!";
+
+            statusText.text =
+                "ماموریت با موفقیت تکمیل شد!";
         }
 
         private void OnScanTimedOut()
         {
-            scanStatus.text = "QR code not found. Try again.";
+            scanStatus.text = "کدی یافت نشد مجدد تلاش کنید";
+
             StartCoroutine(ProcessAfterDelay());
         }
+
         IEnumerator ProcessAfterDelay()
         {
             yield return new WaitForSeconds(scanAgainTime);
+
             scanButton.interactable = true;
-            scanStatus.text = "Scan";
+            scanStatus.text = "اسکن کردن";
         }
 
         public void CloseButtonPressed()
@@ -175,17 +177,18 @@ namespace ARMapHunt.UI
             scanButton.gameObject.SetActive(true);
             statusText.gameObject.SetActive(true);
             closeButton.gameObject.SetActive(false);
+
             if (isMissionComplete)
             {
                 scanButton.interactable = false;
-                scanStatus.text = "Mission is completed :)";
+                scanStatus.text =
+                    "ماموریت تکمیل شده است :)";
             }
             else
             {
                 scanButton.interactable = true;
-                scanStatus.text = "Scan";
+                scanStatus.text = "اسکن کردن";
             }
         }
-
     }
 }

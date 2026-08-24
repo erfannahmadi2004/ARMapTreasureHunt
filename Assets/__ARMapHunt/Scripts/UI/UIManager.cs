@@ -1,9 +1,10 @@
 ﻿using ARMapHunt.Core;
 using ARMapHunt.Events;
 using ARMapHunt.QR;
-using TMPro;
+using UnityEngine.UIElements;
 using UnityEngine;
 using System.Collections;
+using UnityEngine.Events;
 
 namespace ARMapHunt.UI
 {
@@ -11,20 +12,12 @@ namespace ARMapHunt.UI
     {
         [Header("UI")]
         [SerializeField]
-        private TMP_Text statusText;
+        private UIDocument uiDocument;
 
-        [SerializeField]
-        private TMP_Text progressText;
+        private Label statusText;
+        private Label progressText;
 
-        [SerializeField]
-        private UnityEngine.UI.Button scanButton;
-
-        [SerializeField]
-        private UnityEngine.UI.Button closeButton;
-
-        [SerializeField]
-        private TMP_Text scanStatus;
-
+        private Button closeButton;
         [Header("References")]
         [SerializeField]
         private QRCodeScanner qrScanner;
@@ -32,51 +25,37 @@ namespace ARMapHunt.UI
         [SerializeField]
         private GameManager gameManager;
 
-        [Header("ScanAgainTime")]
-        [SerializeField]
-        private float scanAgainTime = 2;
+        [SerializeField] private UnityEvent closeButtonClicked = new();
 
-        private bool isMissionComplete = false;
 
 
         private void OnEnable()
         {
-            scanButton.onClick.AddListener(OnScanButtonClicked);
+            var root = uiDocument.rootVisualElement;
+
+            statusText = root.Q<Label>("status");
+            progressText = root.Q<Label>("progress");
+
+            closeButton = root.Q<Button>("close-button");
+            closeButton.clicked += closeButtonClicked.Invoke;
 
             GameEvents.MissionStarted += OnMissionStarted;
             GameEvents.PieceCollected += OnPieceCollected;
             GameEvents.DuplicatePieceScanned += OnDuplicatePiece;
             GameEvents.MissionCompleted += OnMissionCompleted;
-            qrScanner.ScanTimedOut += OnScanTimedOut;
         }
 
         private void OnDisable()
         {
-            scanButton.onClick.RemoveListener(OnScanButtonClicked);
-
             GameEvents.MissionStarted -= OnMissionStarted;
             GameEvents.PieceCollected -= OnPieceCollected;
             GameEvents.DuplicatePieceScanned -= OnDuplicatePiece;
             GameEvents.MissionCompleted -= OnMissionCompleted;
-            qrScanner.ScanTimedOut -= OnScanTimedOut;
         }
 
         private void Start()
         {
             UpdateUI();
-        }
-
-        private void OnScanButtonClicked()
-        {
-            qrScanner.StartScanning();
-
-            scanStatus.text = "در حال اسکن QR کد...";
-            scanButton.interactable = false;
-        }
-
-        private void Update()
-        {
-            UpdateProgress();
         }
 
         private void UpdateProgress()
@@ -116,20 +95,18 @@ namespace ARMapHunt.UI
                     "لطفاً ابتدا QR کد شروع را اسکن کنید.";
             }
 
-            isMissionComplete = false;
-
-            scanButton.interactable = true;
-            scanStatus.text = "اسکن کردن";
+            UpdateProgress();
         }
 
         private void OnPieceCollected(QRCodeDefinition qrCode)
         {
             statusText.text =
-               $"قطعه {qrCode.displayName} پیدا شد!";
+               $"قطعه {qrCode.id} پیدا شد!";
 
-            scanButton.gameObject.SetActive(false);
-            statusText.gameObject.SetActive(false);
-            closeButton.gameObject.SetActive(true);
+            statusText.style.display = DisplayStyle.None;
+            closeButton.style.display = DisplayStyle.Flex;
+
+            UpdateProgress();
         }
 
         private void OnDuplicatePiece(QRCodeDefinition qrCode)
@@ -144,51 +121,20 @@ namespace ARMapHunt.UI
                 statusText.text =
                     $"این کد QR قبلاً اسکن شده است.";
             }
-
-            scanButton.interactable = true;
-            scanStatus.text = "اسکن کردن";
         }
 
         private void OnMissionCompleted()
         {
-            isMissionComplete = true;
-
             statusText.text =
                 "ماموریت با موفقیت تکمیل شد!";
-        }
 
-        private void OnScanTimedOut()
-        {
-            scanStatus.text = "کدی یافت نشد مجدد تلاش کنید";
-
-            StartCoroutine(ProcessAfterDelay());
-        }
-
-        IEnumerator ProcessAfterDelay()
-        {
-            yield return new WaitForSeconds(scanAgainTime);
-
-            scanButton.interactable = true;
-            scanStatus.text = "اسکن کردن";
+            UpdateProgress();
         }
 
         public void CloseButtonPressed()
         {
-            scanButton.gameObject.SetActive(true);
-            statusText.gameObject.SetActive(true);
-            closeButton.gameObject.SetActive(false);
-
-            if (isMissionComplete)
-            {
-                scanButton.interactable = false;
-                scanStatus.text =
-                    "ماموریت تکمیل شده است :)";
-            }
-            else
-            {
-                scanButton.interactable = true;
-                scanStatus.text = "اسکن کردن";
-            }
+            statusText.style.display = DisplayStyle.Flex;
+            closeButton.style.display = DisplayStyle.None;
         }
     }
 }

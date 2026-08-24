@@ -10,14 +10,13 @@ namespace ARMapHunt.QR
     public class QRCodeScanner : MonoBehaviour
     {
         [SerializeField]
-        private float scanDuration = 5f;
+        private float scanDuration = 0.25f;
 
-        private bool isScanning;
+        [SerializeField]
+        private int loopThreshhold = 15;
+        private int loopCount = 0;
+
         private float scanTimer;
-
-        public bool IsScanning => isScanning;
-
-        public event System.Action ScanTimedOut;
 
         [SerializeField]
         private ARCameraManager cameraManager;
@@ -34,30 +33,29 @@ namespace ARMapHunt.QR
 
         private void Update()
         {
-            if (!isScanning)
-                return;
-
             scanTimer -= Time.deltaTime;
 
             if (scanTimer <= 0f)
             {
-                StopScanning();
-                ScanTimedOut?.Invoke();
-                return;
+                if (cameraManager == null)
+                    return;
+
+                if (!cameraManager.TryAcquireLatestCpuImage(out XRCpuImage image))
+                    return;
+
+                if (ProcessImage(image))
+                    scanTimer = scanDuration;
+                else if (++loopCount > loopThreshhold)
+                {
+                    scanTimer = scanDuration;
+                    loopCount = 0;
+                }
+
+                image.Dispose();
             }
-
-            if (cameraManager == null)
-                return;
-
-            if (!cameraManager.TryAcquireLatestCpuImage(out XRCpuImage image))
-                return;
-
-            ProcessImage(image);
-
-            image.Dispose();
         }
 
-        private void ProcessImage(XRCpuImage image)
+        private bool ProcessImage(XRCpuImage image)
         {
             var conversionParams = new XRCpuImage.ConversionParams
             {
@@ -83,32 +81,14 @@ namespace ARMapHunt.QR
                 RGBLuminanceSource.BitmapFormat.RGB24
             );
 
+            buffer.Dispose();
+
             if (result != null)
             {
-                StopScanning();
-
                 QRCodeEvents.RaiseQRCodeDetected(result.Text);
+                return true;
             }
-
-            buffer.Dispose();
-        }
-
-        public void StartScanning()
-        {
-            if (isScanning)
-                return;
-
-            isScanning = true;
-            scanTimer = scanDuration;
-
-            Debug.Log("QR scanning started.");
-        }
-
-        public void StopScanning()
-        {
-            isScanning = false;
-
-            Debug.Log("QR scanning stopped.");
+            return false;
         }
     }
 }

@@ -1,0 +1,17 @@
+.option-card {
+    background-color: rgb(255, 255, 255);
+
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+
+    -unity-font-style: bold;
+
+    transition-property: background-color;
+    transition-duration: 0.15s;
+}
+
+.option-card:hover {
+    background-color: rgb(235, 235, 235);
+}

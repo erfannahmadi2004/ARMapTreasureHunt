@@ -1,0 +1,129 @@
+<ui:UXML
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ui="UnityEngine.UIElements"
+    xmlns:uie="UnityEditor.UIElements"
+    noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd"
+    editor-extension-mode="False">
+
+    <!-- ========================================================= -->
+    <!-- OPTIONS TITLE -->
+    <!-- ========================================================= -->
+
+    <ui:Label
+        name="OptionsLabel"
+        text="گزینه را انتخاب کنید"
+        style="
+            position: absolute;
+
+            width: 90%;
+            height: 70px;
+
+            left: 5%;
+            top: 8%;
+
+            -unity-text-align: middle-center;
+
+            font-size: 28px;
+
+            background-color: rgba(255, 255, 255, 0.286);
+
+            border-top-left-radius: 40px;
+            border-top-right-radius: 40px;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+
+            padding-left: 15px;
+            padding-right: 15px;
+        " />
+
+
+    <!-- ========================================================= -->
+    <!-- FULL SCREEN CONTAINER -->
+    <!-- ========================================================= -->
+
+    <ui:VisualElement
+        name="CardsContainer"
+        style="
+            position: absolute;
+
+            left: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+        ">
+
+
+        <!-- ===================================================== -->
+        <!-- CHOICE 1 -->
+        <!-- ===================================================== -->
+
+        <ui:Button
+            name="Choice1"
+            text="گزینه ۱"
+            class="option-card"
+
+            style="
+                position: absolute;
+
+                width: 28%;
+                height: 100px;
+
+                left: 8%;
+                top: 60%;
+
+                -unity-text-align: middle-center;
+
+                font-size: 22px;
+            " />
+
+
+        <!-- ===================================================== -->
+        <!-- CHOICE 2 -->
+        <!-- ===================================================== -->
+
+        <ui:Button
+            name="Choice2"
+            text="گزینه ۲"
+            class="option-card"
+
+            style="
+                position: absolute;
+
+                width: 28%;
+                height: 100px;
+
+                left: 36%;
+                top: 45%;
+
+                -unity-text-align: middle-center;
+
+                font-size: 22px;
+            " />
+
+
+        <!-- ===================================================== -->
+        <!-- CHOICE 3 - CORRECT -->
+        <!-- ===================================================== -->
+
+        <ui:Button
+            name="Choice3"
+            text="گزینه ۳"
+            class="option-card"
+
+            style="
+                position: absolute;
+
+                width: 28%;
+                height: 100px;
+
+                left: 64%;
+                top: 60%;
+
+                -unity-text-align: middle-center;
+
+                font-size: 22px;
+            " />
+
+    </ui:VisualElement>
+
+</ui:UXML>
